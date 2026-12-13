@@ -4,10 +4,11 @@
  */
 
 import React, { useState } from 'react';
+import { AuthGate } from './components/AuthGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { WordDetailModal } from './components/WordDetailModal';
-import { VocabyProvider } from './context/VocabyContext';
+import { useVocaby, VocabyProvider } from './context/VocabyContext';
 import { AiAssistant } from './pages/AiAssistant';
 import { Dashboard } from './pages/Dashboard';
 import { Flashcards } from './pages/Flashcards';
@@ -20,10 +21,30 @@ import { VocabularyLibrary } from './pages/VocabularyLibrary';
 import { AppTab, VocabWord } from './types/vocab';
 
 function VocabyShell() {
+  const { user, authReady } = useVocaby();
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [globalSearch, setGlobalSearch] = useState('');
   const [selectedWord, setSelectedWord] = useState<VocabWord | null>(null);
   const [aiInitialWord, setAiInitialWord] = useState<string>('');
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#FFFDF8] dark:bg-[#171411] text-[#2B2520] dark:text-[#F6F1E7] flex items-center justify-center p-6">
+        <div className="text-center space-y-3">
+          <span className="w-10 h-10 rounded-xl bg-[#F6D878] text-[#2B2520] font-display font-bold text-lg inline-flex items-center justify-center">
+            T
+          </span>
+          <p className="text-sm text-[#6E655B] dark:text-[#A69B8E]">
+            Đang tải không gian học TOLINE.VOCAB...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthGate />;
+  }
 
   const handleAskAI = (wordText: string) => {
     setAiInitialWord(wordText);
