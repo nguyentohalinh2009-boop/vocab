@@ -1,0 +1,6 @@
+{
+  "name": "VOCABY",
+  "description": "Minimalist Korean-aesthetic English vocabulary learning workspace with spaced repetition, interactive quizzes, pronunciation audio, and AI vocabulary assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

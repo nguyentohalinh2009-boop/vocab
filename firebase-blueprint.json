@@ -1,0 +1,430 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner account preferences, daily vocabulary goals, streak counters, and theme settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "dailyGoal": {
+          "type": "integer"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "preferredAccent": {
+          "type": "string",
+          "enum": ["en-US", "en-GB"]
+        },
+        "streakCount": {
+          "type": "integer"
+        },
+        "bestStreak": {
+          "type": "integer"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "totalXP": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "dailyGoal",
+        "theme",
+        "preferredAccent",
+        "streakCount",
+        "bestStreak",
+        "lastStudyDate",
+        "totalXP",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VocabProgress": {
+      "title": "VocabProgress",
+      "description": "Spaced repetition scheduling, mastery status, favorite flag, and memory notes per vocabulary word.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wordId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "cefr": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "learning", "mastered"]
+        },
+        "easeFactor": {
+          "type": "number"
+        },
+        "intervalDays": {
+          "type": "integer"
+        },
+        "repetitions": {
+          "type": "integer"
+        },
+        "lapses": {
+          "type": "integer"
+        },
+        "nextReviewAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastReviewedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "incorrectCount": {
+          "type": "integer"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "wordId",
+        "word",
+        "topic",
+        "cefr",
+        "status",
+        "easeFactor",
+        "intervalDays",
+        "repetitions",
+        "lapses",
+        "nextReviewAt",
+        "lastReviewedAt",
+        "correctCount",
+        "incorrectCount",
+        "isFavorite",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomWord": {
+      "title": "CustomWord",
+      "description": "User-created or imported English vocabulary entry with IPA, meanings, examples, collocations, and memory tips.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ipa": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "meaningVi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "definitionEn": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "cefr": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"]
+        },
+        "deckId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "exampleEn": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "exampleVi": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "synonyms": {
+          "type": "array"
+        },
+        "antonyms": {
+          "type": "array"
+        },
+        "collocations": {
+          "type": "array"
+        },
+        "wordFamily": {
+          "type": "array"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "word",
+        "ipa",
+        "partOfSpeech",
+        "meaningVi",
+        "definitionEn",
+        "topic",
+        "cefr",
+        "deckId",
+        "exampleEn",
+        "exampleVi",
+        "synonyms",
+        "antonyms",
+        "collocations",
+        "wordFamily",
+        "note",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomDeck": {
+      "title": "CustomDeck",
+      "description": "Personal vocabulary collection created by the learner.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "description",
+        "color",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Daily vocabulary study telemetry per date key YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "wordsLearned": {
+          "type": "integer"
+        },
+        "wordsReviewed": {
+          "type": "integer"
+        },
+        "correctAnswers": {
+          "type": "integer"
+        },
+        "totalAnswers": {
+          "type": "integer"
+        },
+        "minutesStudied": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "wordsLearned",
+        "wordsReviewed",
+        "correctAnswers",
+        "totalAnswers",
+        "minutesStudied",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizHistory": {
+      "title": "QuizHistory",
+      "description": "Completed practice quiz result summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "score": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "accuracy": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "mode",
+        "topic",
+        "score",
+        "total",
+        "accuracy",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document strictly accessible by the authenticated owner."
+    },
+    "/users/{userId}/vocabProgress/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabProgress" },
+      "description": "Per-word spaced repetition progress and favorites for the owner."
+    },
+    "/users/{userId}/customWords/{wordId}": {
+      "schema": { "$ref": "#/entities/CustomWord" },
+      "description": "Custom vocabulary words added or imported by the owner."
+    },
+    "/users/{userId}/customDecks/{deckId}": {
+      "schema": { "$ref": "#/entities/CustomDeck" },
+      "description": "Personal vocabulary decks created by the owner."
+    },
+    "/users/{userId}/studyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "Daily study activity logs indexed by YYYY-MM-DD."
+    },
+    "/users/{userId}/quizHistory/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizHistory" },
+      "description": "Practice quiz score history for analytics."
+    }
+  }
+}
