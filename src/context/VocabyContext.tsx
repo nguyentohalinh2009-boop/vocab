@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  GoogleAuthProvider,
   User,
   onAuthStateChanged,
   signInWithPopup,
@@ -21,7 +22,6 @@ import {
 import {
   auth,
   db,
-  googleProvider,
   handleFirestoreError,
   OperationType,
 } from '../lib/firebase';
@@ -233,7 +233,7 @@ interface VocabyContextValue {
     favoriteCount: number;
     overallAccuracy: number;
   };
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (loginHint?: string) => Promise<void>;
   signOut: () => Promise<void>;
   updateProfileSettings: (patch: Partial<Pick<UserProfile, 'displayName' | 'dailyGoal' | 'theme' | 'preferredAccent'>>) => Promise<void>;
   recordWordReview: (word: VocabWord, rating: ReviewRating) => Promise<{ intervalLabel: string; isCorrect: boolean }>;
@@ -525,9 +525,15 @@ export const VocabyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return unsubscribe;
   }, [hydrateFromCloud]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (loginHint?: string) => {
     setSyncError(null);
-    await signInWithPopup(auth, googleProvider);
+    const provider = new GoogleAuthProvider();
+    const params: Record<string, string> = { prompt: 'select_account' };
+    if (loginHint && loginHint.trim()) {
+      params.login_hint = loginHint.trim();
+    }
+    provider.setCustomParameters(params);
+    await signInWithPopup(auth, provider);
   }, []);
 
   const signOut = useCallback(async () => {

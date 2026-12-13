@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import {
   BookOpen,
   CalendarClock,
+  ExternalLink,
   Loader2,
   LogIn,
+  Mail,
   Moon,
   Sparkles,
   Sun,
@@ -14,22 +16,40 @@ import { useVocaby } from '../context/VocabyContext';
 export const AuthGate: React.FC = () => {
   const { profile, signInWithGoogle, updateProfileSettings } = useVocaby();
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [gmailInput, setGmailInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showNewTabHint, setShowNewTabHint] = useState(false);
 
-  const handleGoogleAuth = async () => {
+  const handleGoogleAuth = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = gmailInput.trim();
+    if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setErrorMsg('Địa chỉ Gmail chưa đúng định dạng (ví dụ: tenban@gmail.com).');
+      return;
+    }
+
     setLoading(true);
     setErrorMsg(null);
+    setShowNewTabHint(false);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(trimmed || undefined);
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
       if (raw.includes('popup-closed-by-user')) {
-        setErrorMsg('Bạn đã đóng cửa sổ đăng nhập. Vui lòng thử lại để tiếp tục.');
-      } else if (raw.includes('popup-blocked')) {
-        setErrorMsg('Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép popup và thử lại.');
+        setErrorMsg('Bạn đã đóng cửa sổ đăng nhập Google. Vui lòng thử lại.');
+      } else if (raw.includes('popup-blocked') || raw.includes('cancelled-popup-request')) {
+        setErrorMsg(
+          'Trình duyệt hoặc khung xem trước đang chặn cửa sổ bật lên (popup) của Google.'
+        );
+        setShowNewTabHint(true);
+      } else if (raw.includes('unauthorized-domain')) {
+        setErrorMsg(
+          `Tên miền hiện tại (${window.location.hostname}) chưa được cấp phép trong Firebase Authentication > Authorized domains.`
+        );
       } else {
-        setErrorMsg('Không thể đăng nhập lúc này. Vui lòng thử lại sau.');
+        setErrorMsg(`Không thể đăng nhập lúc này (${raw}).`);
+        setShowNewTabHint(true);
       }
     } finally {
       setLoading(false);
@@ -65,8 +85,8 @@ export const AuthGate: React.FC = () => {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-5xl rounded-3xl border border-[#E8DFCE] dark:border-[#342C24] bg-white dark:bg-[#211C17] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
           {/* Left Column: Auth Form */}
-          <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-8">
-            <div className="space-y-6">
+          <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-7">
+            <form onSubmit={handleGoogleAuth} className="space-y-5">
               {/* Segmented Switch */}
               <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#FAF5E8] dark:bg-[#191511] border border-[#E8DFCE] dark:border-[#342C24]">
                 <button
@@ -102,26 +122,54 @@ export const AuthGate: React.FC = () => {
               <div>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
                   {mode === 'login'
-                    ? 'Chào mừng trở lại TOLINE.VOCAB'
-                    : 'Tạo tài khoản học từ vựng mới'}
+                    ? 'Đăng nhập vào TOLINE.VOCAB'
+                    : 'Đăng ký tài khoản mới'}
                 </h1>
                 <p className="text-sm text-[#6E655B] dark:text-[#A69B8E] mt-2 leading-relaxed">
                   {mode === 'login'
-                    ? 'Đăng nhập bằng tài khoản Google để đồng bộ toàn bộ tiến độ Flashcards, lịch ôn tập và kho từ cá nhân của bạn.'
-                    : 'Bắt đầu hành trình chinh phục từ vựng CEFR A1–C2. Tài khoản mới sẽ tự động được khởi tạo khi bạn xác thực Google lần đầu.'}
+                    ? 'Nhập địa chỉ Gmail của bạn rồi nhấn nút bên dưới để mở cửa sổ xác thực Google.'
+                    : 'Nhập Gmail bạn muốn dùng để đăng ký; tài khoản học tập sẽ được tạo tự động sau khi xác thực Google.'}
                 </p>
               </div>
 
+              <div>
+                <label htmlFor="gmail-login-input" className="block text-xs font-medium mb-1.5">
+                  Địa chỉ Gmail
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#8A7F73] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="gmail-login-input"
+                    type="email"
+                    value={gmailInput}
+                    onChange={(e) => setGmailInput(e.target.value)}
+                    placeholder="tenban@gmail.com"
+                    autoComplete="email"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#FAF5E8] dark:bg-[#191511] border border-[#E8DFCE] dark:border-[#342C24] text-sm focus:outline-none focus:border-[#D6B146]"
+                  />
+                </div>
+              </div>
+
               {errorMsg && (
-                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 px-4 py-3 text-xs text-rose-700 dark:text-rose-300">
-                  {errorMsg}
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 px-4 py-3 text-xs text-rose-700 dark:text-rose-300 space-y-2">
+                  <p>{errorMsg}</p>
+                  {showNewTabHint && (
+                    <a
+                      href={window.location.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold underline"
+                    >
+                      <span>Mở ở tab trình duyệt mới để đăng nhập Google</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
                 </div>
               )}
 
               <button
-                type="button"
+                type="submit"
                 disabled={loading}
-                onClick={handleGoogleAuth}
                 className="w-full h-12 px-5 rounded-xl bg-[#F6D878] text-[#2B2520] font-semibold text-sm hover:brightness-95 disabled:opacity-60 transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 {loading ? (
@@ -133,20 +181,20 @@ export const AuthGate: React.FC = () => {
                 )}
                 <span>
                   {loading
-                    ? 'Đang xác thực...'
+                    ? 'Đang mở cửa sổ Gmail...'
                     : mode === 'login'
-                      ? 'Đăng nhập với Google'
-                      : 'Đăng ký nhanh bằng Google'}
+                      ? 'Tiếp tục đăng nhập bằng Gmail'
+                      : 'Tiếp tục đăng ký bằng Gmail'}
                 </span>
               </button>
 
               <p className="text-xs text-[#7B7064] dark:text-[#A69B8E] leading-relaxed">
-                Dữ liệu học tập được bảo mật theo từng tài khoản riêng biệt và đồng bộ tự động trên máy tính, iPad và điện thoại.
+                Khi nhấn tiếp tục, cửa sổ Google sẽ mở để bạn nhập mật khẩu Gmail hoặc chọn tài khoản Google muốn liên kết.
               </p>
-            </div>
+            </form>
 
             {/* Key Benefits List */}
-            <div className="pt-6 border-t border-[#EFE7D6] dark:border-[#342C24] space-y-3 text-xs text-[#5C5349] dark:text-[#BFB5A7]">
+            <div className="pt-5 border-t border-[#EFE7D6] dark:border-[#342C24] space-y-3 text-xs text-[#5C5349] dark:text-[#BFB5A7]">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-4 h-4 text-[#9A7414] dark:text-[#F6D878] shrink-0" />
                 <span>Kho từ vựng chuẩn CEFR A1–C2 kèm IPA, phát âm US/UK và ví dụ</span>

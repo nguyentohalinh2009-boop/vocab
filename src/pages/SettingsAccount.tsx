@@ -87,7 +87,7 @@ export const SettingsAccount: React.FC = () => {
           ) : (
             <button
               type="button"
-              onClick={signInWithGoogle}
+              onClick={() => signInWithGoogle()}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F6D878] text-[#2B2520] text-xs font-semibold hover:brightness-95 cursor-pointer self-start sm:self-auto"
             >
               <LogIn className="w-4 h-4" />
